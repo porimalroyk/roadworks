@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LGED রেট সার্চ – Road & Bridge Works (2025)</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --text:#1c2230; --muted:#667085; --line:#e3e6ec;
+  --brand:#0b6b4f; --brand-2:#e6f4ee; --accent:#b54708; --hl:#fff4c2; --shadow:0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#10141b; --card:#171c25; --text:#e8ecf3; --muted:#98a2b3; --line:#2a313d;
+    --brand:#3ecf9b; --brand-2:#14302a; --accent:#f79009; --hl:#4a3f10; --shadow:none; }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Bengali","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 14px 10px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:17px;margin:0 0 8px;font-weight:700}
+h1 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.searchbox{display:flex;gap:8px}
+#q{flex:1;font-size:18px;padding:11px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);outline:none;font-family:inherit}
+#q:focus{border-color:var(--brand)}
+button{font-family:inherit;cursor:pointer}
+.clear{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:0 14px;font-size:18px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:9px;align-items:center;font-size:13px}
+.opts label{display:flex;align-items:center;gap:5px;color:var(--muted)}
+select{font-family:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+main{max-width:980px;margin:0 auto;padding:12px 14px 60px}
+.info{color:var(--muted);font-size:13px;margin:4px 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.card.exact{border:2px solid var(--brand)}
+.card.head{background:transparent;border-style:dashed}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.code{font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:15px;background:var(--brand-2);color:var(--brand);padding:2px 9px;border-radius:7px;border:0;cursor:pointer}
+.tag{font-size:11.5px;color:var(--muted);margin-left:auto;text-align:right}
+.desc{margin:8px 0 6px;font-size:14px;color:var(--text);overflow-wrap:anywhere}
+.desc.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.more{background:none;border:0;color:var(--brand);padding:0;font-size:12.5px;margin-bottom:6px}
+.unit{display:inline-block;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 8px;color:var(--muted)}
+.main-rate{display:flex;align-items:center;gap:10px;margin:8px 0 4px;flex-wrap:wrap}
+.price{font-size:24px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.price small{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.copy{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 16px;font-size:14px;font-weight:600}
+.copy:active{transform:scale(.97)}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px}
+.z{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:6px;background:transparent;color:var(--text);text-align:left}
+.z:hover{border-color:var(--brand)}
+.z.sel{background:var(--brand-2);border-color:var(--brand)}
+.z span:first-child{color:var(--muted);font-size:11.5px}
+.z b{font-variant-numeric:tabular-nums}
+.norate{font-size:12.5px;color:var(--muted);margin-top:6px}
+mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.showmore{display:block;margin:10px auto;padding:9px 20px;border-radius:9px;border:1px solid var(--brand);background:transparent;color:var(--brand);font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#101828;color:#fff;padding:9px 18px;border-radius:30px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{max-width:980px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>রেট সার্চ <small>LGED Schedule of Rates, Aug 2025 · Chapter-3 Road Works &amp; Chapter-4 Bridge Works</small></h1>
+    <div class="searchbox">
+      <input id="q" type="search" inputmode="text" autocomplete="off" autofocus
+             placeholder="আইটেম কোড লিখুন (যেমন 3.07.2.1 বা 4.09.03) — অথবা কাজের নাম">
+      <button class="clear" id="clr" title="মুছুন">✕</button>
+    </div>
+    <div class="opts">
+      <label>জোন:
+        <select id="zone"></select>
+      </label>
+      <label>অধ্যায়:
+        <select id="chap">
+          <option value="all">সব</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="comma"> কপির সময় কমা রাখুন (2,637.74)</label>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="info" id="info"></div>
+  <div id="list"></div>
+</main>
+<footer>
+  তথ্যসূত্র: LGED Schedule of Rates (August 2025), বইয়ের পৃষ্ঠা ৯–১৫৫। PDF থেকে স্বয়ংক্রিয়ভাবে তোলা হয়েছে — চূড়ান্ত কাজে ব্যবহারের আগে মূল বইয়ের সাথে মিলিয়ে নিন।
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  const D = window.RATE_DATA, M = D.meta;
+  // item: [code, desc, unit, rates[4], page, chapterIdx, sectionIdx]
+  const items = D.items.map(r => ({
+    code:r[0], desc:r[1], unit:r[2], rates:r[3], page:r[4], ch:r[5], sec:r[6],
+    nc: normCode(r[0]), dl: r[1].toLowerCase()
+  }));
+  const $ = id => document.getElementById(id);
+  const qEl=$('q'), listEl=$('list'), infoEl=$('info'), zoneEl=$('zone'), chapEl=$('chap'), commaEl=$('comma');
+  const PAGE = 60;
+  let shown = PAGE, lastKey = '';
+
+  // --- helpers ---
+  function bn2en(s){ return s.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)); }
+  function normCode(c){ return c.split('.').map(x => String(parseInt(x,10))).join('.'); }
+  function isCodeLike(q){ return /^[0-9.]+$/.test(q) && /[0-9]/.test(q); }
+  function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function hl(text, words){
+    let h = esc(text);
+    words.forEach(w => {
+      if(!w) return;
+      const re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','ig');
+      h = h.replace(re, '<mark>$1</mark>');
+    });
+    return h;
+  }
+  function plain(rate){ return commaEl.checked ? rate : rate.replace(/,/g,''); }
+
+  function copyText(text, label){
+    const done = () => toast((label ? label + ': ' : '') + text + ' — কপি হয়েছে ✓');
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
+    } else fallback(text, done);
+  }
+  function fallback(text, done){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('কপি করা যায়নি'); }
+    document.body.removeChild(ta);
+  }
+  let tt;
+  function toast(msg){
+    const t=$('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1800);
+  }
+
+  // --- setup selects ---
+  M.zones.forEach((z,i) => { const o=document.createElement('option'); o.value=i; o.textContent=z; zoneEl.appendChild(o); });
+  M.chapters.forEach((c,i) => { const o=document.createElement('option'); o.value=i; o.textContent=c; chapEl.appendChild(o); });
+  try{
+    const z=localStorage.getItem('lged_zone'); if(z!==null) zoneEl.value=z;
+    commaEl.checked = localStorage.getItem('lged_comma')==='1';
+  }catch(e){}
+
+  // --- search ---
+  function search(){
+    let raw = bn2en(qEl.value.trim());
+    const chapSel = chapEl.value;
+    const pool = chapSel==='all' ? items : items.filter(i => String(i.ch)===chapSel);
+    if(!raw) return {mode:'empty', res:[], words:[]};
+
+    const compact = raw.replace(/\s+/g,'');
+    if(isCodeLike(compact)){
+      const nq = normCode(compact.replace(/\.+$/,'').replace(/^\.+/,''));
+      const exact = pool.filter(i => i.nc === nq);
+      const kids  = pool.filter(i => i.nc !== nq && i.nc.startsWith(nq + '.'));
+      // fallback: loose prefix (e.g. user typed "3.0" or "3.07.2.")
+      let loose = [];
+      if(!exact.length && !kids.length){
+        loose = pool.filter(i => i.nc.startsWith(nq));
+      }
+      return {mode:'code', res:[...exact, ...kids, ...loose], exactN:exact.length, words:[]};
+    }
+    const words = raw.toLowerCase().split(/\s+/).filter(Boolean);
+    const res = pool.filter(i => words.every(w => i.dl.includes(w) || i.code.includes(w)));
+    return {mode:'text', res, words};
+  }
+
+  // --- render ---
+  function card(i, exact, words){
+    const hasRate = i.rates.length === 4;
+    const zi = +zoneEl.value;
+    const el = document.createElement('div');
+    el.className = 'card' + (exact ? ' exact' : '') + (hasRate ? '' : ' head');
+
+    const top = document.createElement('div'); top.className='top';
+    const code = document.createElement('button'); code.className='code'; code.textContent=i.code; code.title='কোড কপি করুন';
+    code.onclick = () => copyText(i.code, 'কোড');
+    const tag = document.createElement('div'); tag.className='tag';
+    tag.textContent = M.chapters[i.ch].split(':')[0] + ' · ' + M.sections[i.sec].split(':')[0] + ' · বই পৃষ্ঠা ' + i.page;
+    top.append(code);
+    if(i.unit){ const u=document.createElement('span'); u.className='unit'; u.textContent='একক: '+i.unit; top.append(u); }
+    top.append(tag);
+    el.append(top);
+
+    const d = document.createElement('div'); d.className='desc';
+    d.innerHTML = hl(i.desc, words);
+    const long = i.desc.length > 260;
+    if(long && !exact) d.classList.add('clamp');
+    el.append(d);
+    if(long && !exact){
+      const b=document.createElement('button'); b.className='more'; b.textContent='পুরো বিবরণ দেখুন ▾';
+      b.onclick=()=>{ const c=d.classList.toggle('clamp'); b.textContent=c?'পুরো বিবরণ দেখুন ▾':'সংক্ষেপ করুন ▴'; };
+      el.append(b);
+    }
+
+    if(hasRate){
+      const mr = document.createElement('div'); mr.className='main-rate';
+      const p = document.createElement('div'); p.className='price';
+      p.innerHTML = '৳ ' + esc(i.rates[zi]) + '<small>/' + esc(i.unit||'—') + ' · ' + esc(M.zones[zi].split(':')[0]) + '</small>';
+      const cb = document.createElement('button'); cb.className='copy'; cb.textContent='রেট কপি';
+      cb.onclick = () => copyText(plain(i.rates[zi]), M.zones[zi].split(':')[0]);
+      mr.append(p, cb); el.append(mr);
+
+      const zs = document.createElement('div'); zs.className='zones';
+      i.rates.forEach((r,k) => {
+        const z=document.createElement('button'); z.className='z'+(k===zi?' sel':'');
+        z.innerHTML='<span>'+esc(M.zones[k])+'</span><b>'+esc(r)+'</b>';
+        z.title='এই জোনের রেট কপি করুন';
+        z.onclick=()=>copyText(plain(r), M.zones[k].split(':')[0]);
+        zs.append(z);
+      });
+      el.append(zs);
+    } else {
+      const n=document.createElement('div'); n.className='norate';
+      n.textContent='এটি শিরোনাম/গ্রুপ আইটেম — নিজস্ব রেট নেই, রেট নিচের সাব-আইটেমে আছে।';
+      el.append(n);
+    }
+    return el;
+  }
+
+  function render(reset){
+    const key = qEl.value + '|' + chapEl.value;
+    if(reset || key!==lastKey){ shown = PAGE; lastKey = key; }
+    const s = search();
+    listEl.innerHTML = '';
+    if(s.mode==='empty'){
+      infoEl.textContent = 'মোট ' + items.length + 'টি আইটেম লোড হয়েছে। উপরের বক্সে আইটেম কোড লিখুন।';
+      listEl.innerHTML = '<div class="empty">🔎 কোড লিখলেই আইটেম ও রেট সামনে চলে আসবে।<br>উদাহরণ: <b>3.01.2</b> · <b>4.09.03</b> · <b>৪.০৭.০১</b> · <b>3.1.2</b> (শূন্য ছাড়াও চলবে)</div>';
+      return;
+    }
+    if(!s.res.length){
+      infoEl.textContent = '';
+      listEl.innerHTML = '<div class="empty">কোনো আইটেম পাওয়া যায়নি। কোড/বানান আবার দেখুন।</div>';
+      return;
+    }
+    if(s.mode==='code'){
+      infoEl.textContent = s.exactN
+        ? 'হুবহু মিল: ১টি' + (s.res.length-1 ? ' · এর অধীনের সাব-আইটেম: ' + (s.res.length-1) + 'টি' : '')
+        : 'এই কোড দিয়ে শুরু হওয়া আইটেম: ' + s.res.length + 'টি';
+    } else {
+      infoEl.textContent = '“' + qEl.value.trim() + '” — ' + s.res.length + 'টি ফলাফল';
+    }
+    const frag = document.createDocumentFragment();
+    s.res.slice(0, shown).forEach((it, idx) => frag.append(card(it, s.mode==='code' && idx < (s.exactN||0), s.words)));
+    listEl.append(frag);
+    if(s.res.length > shown){
+      const b=document.createElement('button'); b.className='showmore';
+      b.textContent='আরও দেখান (' + (s.res.length-shown) + 'টি বাকি)';
+      b.onclick=()=>{ shown += PAGE; render(false); };
+      listEl.append(b);
+    }
+  }
+
+  let deb;
+  qEl.addEventListener('input', () => { clearTimeout(deb); deb=setTimeout(()=>render(false),120); });
+  qEl.addEventListener('keydown', e => { if(e.key==='Enter'){ render(true); const f=listEl.querySelector('.copy'); if(e.ctrlKey&&f) f.click(); }});
+  $('clr').onclick = () => { qEl.value=''; render(true); qEl.focus(); };
+  zoneEl.onchange = () => { try{localStorage.setItem('lged_zone',zoneEl.value);}catch(e){} render(false); };
+  chapEl.onchange = () => render(true);
+  commaEl.onchange = () => { try{localStorage.setItem('lged_comma',commaEl.checked?'1':'0');}catch(e){} };
+  document.addEventListener('keydown', e => { if(e.key==='/' && document.activeElement!==qEl){ e.preventDefault(); qEl.focus(); qEl.select(); }});
+
+  // deep link: ?code=3.01.2  or #3.01.2
+  const pre = new URLSearchParams(location.search).get('code') || decodeURIComponent(location.hash.slice(1));
+  if(pre) qEl.value = pre;
+  render(true);
+})();
+</script>
+</body>
+</html>
