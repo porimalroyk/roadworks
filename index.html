@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LGED রেট সার্চ – Road & Bridge Works (2025)</title>
+<title>LGED রেট সার্চ – Schedule of Rates 2025 (পুরো বই)</title>
 <style>
 :root{
   --bg:#f5f6f8; --card:#ffffff; --text:#1c2230; --muted:#667085; --line:#e3e6ec;
@@ -62,19 +62,19 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font
 <body>
 <header>
   <div class="wrap">
-    <h1>রেট সার্চ <small>LGED Schedule of Rates, Aug 2025 · Chapter-3 Road Works &amp; Chapter-4 Bridge Works</small></h1>
+    <h1>রেট সার্চ <small>LGED Schedule of Rates, Aug 2025 · অধ্যায় ১–১৫ ও শ্রমিক/মালামাল/যন্ত্রপাতির রেট</small></h1>
     <div class="searchbox">
       <input id="q" type="search" inputmode="text" autocomplete="off" autofocus
-             placeholder="আইটেম কোড লিখুন (যেমন 3.07.2.1 বা 4.09.03) — অথবা কাজের নাম">
+             placeholder="আইটেম কোড (3.07.2.1, 5.04.01) / SL নং (173) / কাজের নাম">
       <button class="clear" id="clr" title="মুছুন">✕</button>
     </div>
     <div class="opts">
       <label>জোন:
         <select id="zone"></select>
       </label>
-      <label>অধ্যায়:
+      <label>বিভাগ:
         <select id="chap">
-          <option value="all">সব</option>
+          <option value="all">সব অধ্যায় (১–১৫) ও রেট তালিকা</option>
         </select>
       </label>
       <label><input type="checkbox" id="comma"> কপির সময় কমা রাখুন (2,637.74)</label>
@@ -87,7 +87,7 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font
   <div id="list"></div>
 </main>
 <footer>
-  তথ্যসূত্র: LGED Schedule of Rates (August 2025), বইয়ের পৃষ্ঠা ৯–১৫৫। PDF থেকে স্বয়ংক্রিয়ভাবে তোলা হয়েছে — চূড়ান্ত কাজে ব্যবহারের আগে মূল বইয়ের সাথে মিলিয়ে নিন।
+  তথ্যসূত্র: LGED Schedule of Rates (August 2025), অধ্যায় ১–১৫ (বইয়ের পৃষ্ঠা ১–৪৯৪) ও শ্রমিক/মালামাল/যন্ত্রপাতির রেট তালিকা (পৃষ্ঠা ৪৯৫–৬১২)। PDF থেকে স্বয়ংক্রিয়ভাবে তোলা হয়েছে — চূড়ান্ত কাজে ব্যবহারের আগে মূল বইয়ের সাথে মিলিয়ে নিন।
 </footer>
 <div class="toast" id="toast"></div>
 
@@ -98,7 +98,7 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font
   // item: [code, desc, unit, rates[4], page, chapterIdx, sectionIdx]
   const items = D.items.map(r => ({
     code:r[0], desc:r[1], unit:r[2], rates:r[3], page:r[4], ch:r[5], sec:r[6],
-    nc: normCode(r[0]), dl: r[1].toLowerCase()
+    nc: (r[5]===M.matIdx ? 'sl:'+r[0] : normCode(r[0])), dl: r[1].toLowerCase(), mat: r[5]===M.matIdx
   }));
   const $ = id => document.getElementById(id);
   const qEl=$('q'), listEl=$('list'), infoEl=$('info'), zoneEl=$('zone'), chapEl=$('chap'), commaEl=$('comma');
@@ -119,7 +119,7 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font
     });
     return h;
   }
-  function plain(rate){ return commaEl.checked ? rate : rate.replace(/,/g,''); }
+  function plain(rate){ rate=rate.replace(/%$/,''); return commaEl.checked ? rate : rate.replace(/,/g,''); }
 
   function copyText(text, label){
     const done = () => toast((label ? label + ': ' : '') + text + ' — কপি হয়েছে ✓');
@@ -156,14 +156,27 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font
     if(!raw) return {mode:'empty', res:[], words:[]};
 
     const compact = raw.replace(/\s+/g,'');
+    // শুধু সংখ্যা (বিন্দু ছাড়া) = শ্রমিক/মালামাল রেট তালিকার SL নং
+    if(/^[0-9]+$/.test(compact)){
+      const key = 'sl:' + String(parseInt(compact,10));
+      const exact = pool.filter(i => i.nc === key);
+      if(exact.length) return {mode:'code', res:exact, exactN:exact.length, words:[], sl:true};
+      // না মিললে অধ্যায়-কোড হিসেবে (যেমন "3" = Chapter-3 এর সব)
+      if(chapSel==='all' || chapSel!==String(M.matIdx)){
+        const nq = normCode(compact);
+        const kids = pool.filter(i => !i.mat && (i.nc===nq || i.nc.startsWith(nq+'.')));
+        if(kids.length) return {mode:'code', res:kids, exactN:0, words:[]};
+      }
+      return {mode:'code', res:[], exactN:0, words:[]};
+    }
     if(isCodeLike(compact)){
       const nq = normCode(compact.replace(/\.+$/,'').replace(/^\.+/,''));
-      const exact = pool.filter(i => i.nc === nq);
-      const kids  = pool.filter(i => i.nc !== nq && i.nc.startsWith(nq + '.'));
-      // fallback: loose prefix (e.g. user typed "3.0" or "3.07.2.")
+      const cp = pool.filter(i => !i.mat);
+      const exact = cp.filter(i => i.nc === nq);
+      const kids  = cp.filter(i => i.nc !== nq && i.nc.startsWith(nq + '.'));
       let loose = [];
       if(!exact.length && !kids.length){
-        loose = pool.filter(i => i.nc.startsWith(nq));
+        loose = cp.filter(i => i.nc.startsWith(nq));
       }
       return {mode:'code', res:[...exact, ...kids, ...loose], exactN:exact.length, words:[]};
     }
@@ -180,10 +193,12 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font
     el.className = 'card' + (exact ? ' exact' : '') + (hasRate ? '' : ' head');
 
     const top = document.createElement('div'); top.className='top';
-    const code = document.createElement('button'); code.className='code'; code.textContent=i.code; code.title='কোড কপি করুন';
-    code.onclick = () => copyText(i.code, 'কোড');
+    const code = document.createElement('button'); code.className='code'; code.textContent=(i.mat?'SL ':'')+i.code; code.title='কোড কপি করুন';
+    code.onclick = () => copyText(i.code, i.mat?'SL':'কোড');
     const tag = document.createElement('div'); tag.className='tag';
-    tag.textContent = M.chapters[i.ch].split(':')[0] + ' · ' + M.sections[i.sec].split(':')[0] + ' · বই পৃষ্ঠা ' + i.page;
+    tag.textContent = i.mat
+      ? ('রেট তালিকা · ' + M.sections[i.sec] + ' · বই পৃষ্ঠা ' + i.page)
+      : ([M.chapters[i.ch].split(':')[0], M.sections[i.sec].split(':')[0], 'বই পৃষ্ঠা ' + i.page].filter(Boolean).join(' · '));
     top.append(code);
     if(i.unit){ const u=document.createElement('span'); u.className='unit'; u.textContent='একক: '+i.unit; top.append(u); }
     top.append(tag);
@@ -203,7 +218,7 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font
     if(hasRate){
       const mr = document.createElement('div'); mr.className='main-rate';
       const p = document.createElement('div'); p.className='price';
-      p.innerHTML = '৳ ' + esc(i.rates[zi]) + '<small>/' + esc(i.unit||'—') + ' · ' + esc(M.zones[zi].split(':')[0]) + '</small>';
+      p.innerHTML = (i.rates[zi].includes('%')?'':'৳ ') + esc(i.rates[zi]) + '<small>' + (i.rates[zi].includes('%') ? '' : '/' + esc(i.unit||'—')) + ' · ' + esc(M.zones[zi].split(':')[0]) + '</small>';
       const cb = document.createElement('button'); cb.className='copy'; cb.textContent='রেট কপি';
       cb.onclick = () => copyText(plain(i.rates[zi]), M.zones[zi].split(':')[0]);
       mr.append(p, cb); el.append(mr);
@@ -231,8 +246,8 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font
     const s = search();
     listEl.innerHTML = '';
     if(s.mode==='empty'){
-      infoEl.textContent = 'মোট ' + items.length + 'টি আইটেম লোড হয়েছে। উপরের বক্সে আইটেম কোড লিখুন।';
-      listEl.innerHTML = '<div class="empty">🔎 কোড লিখলেই আইটেম ও রেট সামনে চলে আসবে।<br>উদাহরণ: <b>3.01.2</b> · <b>4.09.03</b> · <b>৪.০৭.০১</b> · <b>3.1.2</b> (শূন্য ছাড়াও চলবে)</div>';
+      infoEl.textContent = 'মোট ' + items.length + 'টি আইটেম/সারি লোড হয়েছে। উপরের বক্সে কোড লিখুন।';
+      listEl.innerHTML = '<div class="empty">🔎 কোড লিখলেই আইটেম ও রেট সামনে চলে আসবে।<br>আইটেম কোড: <b>3.01.2</b> · <b>4.09.03</b> · <b>5.04.01</b> · <b>৪.০৭.০১</b> · <b>3.1.2</b> (শূন্য ছাড়াও চলবে)<br>শ্রমিক/মালামাল/যন্ত্রপাতির SL নং: <b>173</b> (বিন্দু ছাড়া সংখ্যা)<br>অথবা কাজ/মালের নাম: <b>brick</b>, <b>pile</b>, <b>cable</b></div>';
       return;
     }
     if(!s.res.length){
@@ -241,7 +256,9 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font
       return;
     }
     if(s.mode==='code'){
-      infoEl.textContent = s.exactN
+      infoEl.textContent = s.sl
+        ? 'SL ' + parseInt(qEl.value.replace(/\D/g,'') || bn2en(qEl.value),10) + ' — ' + s.res.length + 'টি মিল (রেট তালিকার একাধিক অংশে একই SL নং থাকতে পারে)'
+        : s.exactN
         ? 'হুবহু মিল: ১টি' + (s.res.length-1 ? ' · এর অধীনের সাব-আইটেম: ' + (s.res.length-1) + 'টি' : '')
         : 'এই কোড দিয়ে শুরু হওয়া আইটেম: ' + s.res.length + 'টি';
     } else {
